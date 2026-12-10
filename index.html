@@ -1,0 +1,482 @@
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Busy Woman</title>
+<meta name="claude:search" content="Busy Woman é um jogo de vestir em português. Você escolhe roupas, cores, cabelo e maquiagem no armário e participa de desfiles com tema. Tem cenário de boutique rosa em estilo cartoon.">
+<link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@400;600&family=Great+Vibes&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden;background:#2a0f2e;color-scheme:dark}
+body{user-select:none;-webkit-user-select:none;touch-action:manipulation;font:14px "Pixelify Sans",system-ui,sans-serif;color:#5a1650}
+#tela{position:fixed;inset:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px)}
+#jogo{position:absolute;left:50%;top:50%;width:844px;height:390px;overflow:hidden;background:#d9a0ae}
+#jogo>div,#jogo>header{position:absolute}
+#cena{inset:0}#cena svg{width:100%;height:100%}
+header{top:6px;left:12px;right:12px;display:flex;gap:6px;align-items:center}
+header b{font:400 28px "Great Vibes",cursive;color:#fff;text-shadow:0 2px 3px #7d244b;margin-right:auto}
+header span{background:#fff;border:2px solid #d977a6;border-radius:20px;padding:2px 10px;font-weight:600}
+#boneca{top:40px;bottom:4px;left:310px;width:220px;transition:left .3s}
+#jogo.aberto #boneca{left:66px}
+#boneca svg{width:100%;height:100%}
+button{font:600 13px "Pixelify Sans",system-ui,sans-serif;color:#5a1650;cursor:pointer;border:2px solid #fff;border-radius:12px;background:linear-gradient(#fff 45%,#ffd3ea);box-shadow:0 2px 0 #9d2f7d;padding:2px 6px}
+button:focus-visible{outline:3px solid #ffe14d}
+.on{background:linear-gradient(#fff3a8 45%,#ffc928)}
+#menu{left:10px;bottom:10px;display:grid;gap:8px}
+#menu button{width:58px;height:58px;border-radius:50%;font-size:11px;line-height:1.1;border-width:3px}
+#menu i{display:block;font:20px/1.1 system-ui}
+#msg{right:8px;width:230px;bottom:40px;background:#fffffff0;border-radius:12px;padding:5px 10px;text-align:center}
+#jogo.aberto #msg{display:none}
+#painel{right:8px;top:44px;bottom:8px;width:488px;display:grid;grid-template-columns:84px 1fr;grid-template-rows:1fr 30px 26px;gap:5px;background:#7d2a66e6;border:3px solid #fff;border-radius:16px;padding:6px}
+#abas{grid-row:1/4;display:grid;gap:4px;grid-auto-rows:1fr;min-height:0}
+#abas button{font-size:11px;padding:0;min-height:0;box-shadow:none}
+#loja{display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:1fr 1fr;gap:6px;min-height:0}
+#loja button{display:flex;flex-direction:column;align-items:center;min-height:0;overflow:hidden;font-size:11px;line-height:1.15}
+#loja svg{flex:1;min-height:0;width:100%}
+#loja.beleza{display:flex;flex-direction:column;justify-content:center;gap:14px;color:#fff}
+.cores{display:flex;gap:6px;justify-content:center;align-items:center;color:#fff}
+.cores button{width:26px;height:26px;border-radius:50%;padding:0}
+.pags{display:flex;gap:14px;justify-content:center;align-items:center;color:#fff}
+#inicio{inset:0;z-index:2;display:flex;flex-direction:column;align-items:center;justify-content:center;background:#fde3e8;color:#d4747f}
+#inicio svg{position:absolute;inset:0;width:100%;height:100%}
+#inicio h1,#inicio button{position:relative}
+#inicio h1{margin:0;font:400 112px/.82 "Great Vibes",cursive;text-align:center}
+#inicio button{font:400 34px "Great Vibes",cursive;padding:4px 40px;margin-top:14px}
+[hidden]{display:none!important}
+canvas{image-rendering:pixelated;display:block;width:100%;height:100%;object-fit:contain}
+#loja i{flex:1;min-height:0;width:100%;display:block}
+button{border-radius:4px;border:2px solid #6b1648;box-shadow:inset 0 0 0 2px #fff,0 3px 0 #6b1648}
+#menu button{width:78px;height:56px;border-radius:6px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:12px;background:linear-gradient(#ffe3f0 55%,#ffa9cf 55%)}
+#menu svg{width:28px;height:24px}
+.cores button{width:22px;height:22px;border-radius:4px}.cores{gap:4px;flex-wrap:wrap}
+#painel{grid-template-rows:1fr 50px 26px;border-radius:8px}
+header span{border-radius:4px;border:2px solid #6b1648;white-space:pre}
+#menu{gap:5px;bottom:7px}#menu button{height:50px}
+#painel.cen{grid-template-columns:1fr}#painel.cen #abas,#painel.cen [data-p],#painel.cen #pag{display:none}
+#loja.cen{grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr)}#loja.cen svg{flex:1;width:100%;min-height:0}
+#menu button{height:48px}#menu svg{height:21px}#menu{gap:5px}
+#loja.corpo{gap:5px}#painel.cen .cores:empty{display:none}.corpo b{width:62px}.corpo button{width:36px!important;height:28px!important;line-height:22px;border-radius:4px!important;font-size:18px}.corpo button.largo{width:180px!important;font-size:13px}.corpo u{width:22px;height:14px;border:2px solid #fff}.corpo u.c{background:#ff8fc4}
+#painel.so [data-p],#painel.so #pag{display:none}
+.cores button{width:18px!important;height:18px!important}.cores{gap:3px 4px}.corpo button{width:36px!important;height:28px!important}.corpo button.largo{width:180px!important}
+#loja.beleza:not(.corpo) .cores button{width:24px!important;height:24px!important}
+#jogo.aberto #msg.alerta{display:block;z-index:3;right:auto;left:50%;transform:translateX(-50%);width:360px;bottom:150px;background:#ffe14d;border:3px solid #6b1648;font-weight:600}
+#inicio h1{font-size:76px}#inicio input{position:relative;font:16px "Pixelify Sans",monospace;width:230px;margin-top:8px;padding:6px 10px;border:3px solid #d4747f;border-radius:6px;background:#fff;color:#5a1650;user-select:text;-webkit-user-select:text}#inicio button{font-size:28px;margin-top:8px}
+#acoes{right:8px;bottom:8px;display:flex;gap:6px}#acoes button{height:34px;padding:0 10px}#jogo.aberto #acoes{display:none}
+#boneca{transition:left 1s linear}.anda canvas{animation:passo .25s steps(2) infinite alternate}@keyframes passo{to{translate:0 -7px}}
+#msg{bottom:50px}#sono{inset:0;z-index:3;background:#221c46}#sono svg{width:100%;height:100%}
+.pags{gap:8px}
+#menu{gap:4px}#menu button{height:44px;width:78px}#menu svg{height:19px;min-height:19px}#menu button{white-space:nowrap;font-size:11px!important}#abas{gap:2px}#abas button{font-size:10px;line-height:1}
+#loja>span{grid-column:1/-1;color:#fff;align-self:center;text-align:center}
+</style></head><body><div id="tela"><div id="jogo">
+<div id="cena"></div><header><b>Busy Woman</b><span id="hud"></span></header>
+<div id="boneca"></div>
+<div id="menu"><button data-m="armario">Shopping</button><button data-m="closet">Meu closet</button><button data-m="beleza">Beleza</button><button data-m="corpo">Corpo</button><button data-m="cenarios">Cenários</button><button data-m="desfile">Desfilar</button><button data-m="cheia" id="cheia" hidden>Tela</button></div>
+<div id="msg" aria-live="polite"></div>
+<div id="painel" hidden><div id="abas"></div><div id="loja"></div><div class="cores" id="cores"></div><div class="pags"><button data-p="-1">◀</button><span id="pag"></span><button data-p="1">▶</button><button data-m="salvar">Salvar</button><button data-m="fechar">Fechar</button></div></div>
+<div id="acoes"><button data-w="-1">◀ Andar</button><button data-m="virar">Virar</button><button data-w="1">Andar ▶</button><button data-m="dormir" id="bdormir">Dormir</button><button data-m="geladeira" id="bgel">Geladeira</button></div>
+<div id="sono" hidden></div>
+<div id="inicio"><h1>Busy<br>Woman</h1><input id="nome" maxlength="14" placeholder="Seu nome" aria-label="Seu nome"><input id="idade" type="number" inputmode="numeric" min="5" max="99" placeholder="Sua idade" aria-label="Sua idade"><button data-m="jogar" id="bjogar">Criar jogo</button><button data-m="novo" id="bnovo" hidden>Novo jogo</button></div></div></div>
+<script>(()=>{
+const $=id=>document.getElementById(id),K="#2b1218";
+let uid=0;
+const P=(d,f,x="")=>`<path d="${d}" fill="${f}" stroke="${K}" stroke-width="2.4" stroke-linejoin="round" ${x}/>`;
+const L=(d,c=K,w=2,x="")=>`<path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" ${x}/>`;
+const C=(x,y,r,f)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${f}" stroke="${K}" stroke-width="1.8"/>`;
+const PELE=["#ffd9bd","#f3bd90","#dc9c6c","#b9764a","#8d5434","#5f3724"];
+const OLHO=["#5a3320","#2f6fb5","#3d8a55","#8a8f99","#c28a2c","#8d55c4"];
+const SOMBRA=["#00000000","#3b2433","#e87fa8","#9a6fd0","#6fb6e0","#c9874a","#7fc9a0"];
+const BOCA=["#e5718c","#c2354f","#8c1f3a","#c97a62","#4a1230","#ff5fa8"];
+const TINTA=["#1d1418","#4a2a1c","#8a4a28","#e9c06a","#f7e2a8","#b3302f","#f08fb8","#9a6fd0","#4f8fd6","#f4f4f6","#c9b79c","#b5651d","#6e1f2c","#ffc9de","#d9c7f5","#bfe0f7","#c4efd9","#ffd9b8","#e8e2d8","#14233f"];
+const CORES=["#1c1a20","#fbf7f2","#e0224f","#f58fb5","#8b5ccf","#3d6bb3","#7fc9b0","#f2c14e","#6b1030","#8a5a3a","url(#leo)","url(#vic)","url(#xad)","url(#bri)","#ffd0e2","#c8a2ea","#12755c","#a30f2d","#bfe3f5","#c9f0d8","#fff0b3","#ffd8c2","#e3d4f7","#f9c6d3","#f3e9dc","#cdd3d8","#ff8a1f","#1f2a5c","#8f9a63","url(#poa)","url(#lis)","url(#cor)"];
+const CSS={"url(#poa)":"radial-gradient(#fff 28%,#d92050 34%) 0 0/7px 7px","url(#lis)":"repeating-linear-gradient(#fff 0 3px,#7cc4e8 3px 6px)","url(#cor)":"radial-gradient(#e0526e 32%,#ffe3ee 38%) 0 0/8px 8px","url(#leo)":"radial-gradient(#3a2012 35%,#d9a35c 40%) 0 0/9px 9px","url(#vic)":"repeating-conic-gradient(#e0526e 0 25%,#fff 0 50%) 0 0/10px 10px","url(#xad)":"repeating-linear-gradient(90deg,#7a1030 0 5px,#222 5px 8px)","url(#bri)":"radial-gradient(#fff 15%,#b01848 25%) 0 0/7px 7px"};
+const pat=(i,w,x)=>`<pattern id="${i}" width="${w}" height="${w}" patternUnits="userSpaceOnUse">${x}</pattern>`;
+const DEFS="<defs>"+pat("poa",13,'<rect width="13" height="13" fill="#d92050"/><circle cx="4" cy="4" r="2.2" fill="#fff"/><circle cx="11" cy="11" r="2.2" fill="#fff"/>')+pat("lis",10,'<rect width="10" height="10" fill="#fff"/><rect width="10" height="5" fill="#7cc4e8"/>')+pat("cor",18,'<rect width="18" height="18" fill="#ffe3ee"/><path d="M9 14L4 9q-1-5 5-2q6-3 5 2Z" fill="#e0526e"/>')+pat("leo",22,'<rect width="22" height="22" fill="#d9a35c"/><path d="M4 6q5-5 9 0M14 8q2 5-4 6M15 18q4-4 6 1" stroke="#2a150c" stroke-width="3.5" fill="none"/>')+pat("vic",14,'<rect width="14" height="14" fill="#fff"/><path d="M0 0H7V14H0ZM0 0H14V7H0Z" fill="#e0224f" opacity=".5"/>')+pat("xad",20,'<rect width="20" height="20" fill="#7a1030"/><path d="M0 8H20M8 0V20" stroke="#222" stroke-width="5" opacity=".7"/><path d="M0 16H20M16 0V20" stroke="#fff" opacity=".5"/>')+pat("bri",11,'<rect width="11" height="11" fill="#b01848"/><circle cx="3" cy="3" r="2" fill="#ff7ba5"/><circle cx="8" cy="8" r="1.5" fill="#fff"/>')+"</defs>";
+const LEG1="M105 320Q100 385 127 455Q116 500 135 598L149 598Q161 505 150 455Q160 385 151 335Z",LEG2="M195 320Q200 385 173 455Q184 500 165 598L151 598Q139 505 150 455Q140 385 149 335Z";
+const larga=m=>m.includes("clipPath")?m:`<g transform="translate(150 0) scale(1.12 1) translate(-150 0)">${m}</g>`;
+const net=(c,y)=>{const i="n"+uid++;return `<defs><pattern id="${i}" width="9" height="9" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><path d="M0 0H9M0 0V9" stroke="${c}" stroke-width="2.4" fill="none"/></pattern></defs><path d="${LEG1}${LEG2}M115 320H185L151 345Z" fill="url(#${i})"/>`};
+const cobre=(y,f,o=1)=>{const i="c"+uid++;return `<clipPath id="${i}"><path d="${LEG1}${LEG2}"/></clipPath><g clip-path="url(#${i})" opacity="${o}"><rect x="90" y="${y}" width="120" height="${610-y}" fill="${f}"/></g>`};
+// cabelos: [costas, frente]
+const meio="M151 36Q130 66 113 82Q112 122 100 158Q90 90 108 58Q124 28 151 36ZM151 36Q172 66 189 82Q190 122 202 158Q212 90 194 58Q178 28 151 36Z";
+const franja="M108 90Q104 34 150 34Q198 34 194 90Q186 66 170 68L164 60L156 70L148 60L138 70L130 62Q114 68 108 90Z";
+const onda="M150 28Q94 30 98 100Q100 140 82 170Q68 205 92 230Q64 265 90 295Q80 330 112 345Q145 320 132 270L140 160H160L168 270Q155 320 188 345Q222 332 210 295Q238 265 208 230Q234 205 218 170Q200 140 202 100Q206 28 150 28Z";
+const reto="M150 28Q94 30 98 100L84 350Q110 366 134 345L140 160H160L166 345Q190 366 216 350L202 100Q206 28 150 28Z";
+const touca="M150 28Q100 30 104 96L130 130H170L196 96Q200 28 150 28Z";
+const hair=(back,front)=>c=>[P(back,c),P(front,c)+L("M122 52Q132 40 146 40M178 52Q170 42 156 40","#ffffff55",4)];
+const CAB=[["Liso longo",hair(reto,meio)],["Ondas longas",hair(onda,meio)],
+["Marias-chiquinhas",c=>[P(touca,c)+P("M112 44Q60 30 66 110Q40 170 66 220Q44 260 80 290Q112 260 96 220Q122 170 100 120Q92 80 124 60ZM188 44Q240 30 234 110Q260 170 234 220Q256 260 220 290Q188 260 204 220Q178 170 200 120Q208 80 176 60Z",c),P(meio,c)+C(110,46,8,"#e0224f")+C(190,46,8,"#e0224f")]],
+["Rabo alto",c=>[P("M150 34Q150 -2 196 16Q246 44 228 130Q220 180 250 220Q200 236 196 180Q190 120 206 80Q190 40 150 44Z",c)+P(touca,c),P(meio,c)]],
+["Franja reta",hair(reto,franja)],["Chanel",hair("M150 28Q92 30 100 110L90 158Q115 176 136 150H164Q185 176 212 158L200 110Q208 28 150 28Z",franja)],
+["Coque",c=>[C(150,22,24,c)+P(touca,c),P(meio,c)]],
+["Cacheado",c=>[[[110,60],[190,60],[92,100],[208,100],[88,145],[212,145],[100,188],[200,188],[150,50],[118,215],[182,215]].map(p=>C(p[0],p[1],30,c)).join(""),P(franja,c)]]];
+// peças
+const TORSO="M141 128V166Q136 174 123 178Q112 183 113 195Q115 205 120 213Q118 229 128 237Q135 246 136 265Q131 288 107 314Q101 329 108 340L150 350L192 340Q199 329 193 314Q169 288 164 265Q165 246 172 237Q182 229 180 213Q185 205 187 195Q188 183 177 178Q164 174 159 166V128Z";
+
+const BR=["M119 188L101 258L92 322","M181 188L199 255L208 318"];
+const veste=(clip,c,pernas)=>{const i="v"+uid++,ds=pernas?[TORSO,LEG1,LEG2]:[TORSO];return `<clipPath id="${i}"><path d="${clip}"/></clipPath><g clip-path="url(#${i})">${ds.map(d=>L(d,K,6)).join("")}${ds.map(d=>`<path d="${d}" fill="${c}"/>`).join("")}</g>`};
+const faixa=(a,b)=>`M80 ${a}Q150 ${a+9} 220 ${a}V${b}Q150 ${b+9} 80 ${b}Z`;
+const bust="M123 192Q137 184 150 204Q163 184 177 192Q180 212 167 240";
+const alca=c=>L("M129 192L134 173M171 192L166 173",c,3);
+const decote=(y)=>`M121 192Q137 188 150 208Q163 188 179 192Q178 204 188 214V${y}Q150 ${y+8} 112 ${y}V214Q122 204 121 192Z`;
+const reg=(c,y)=>alca(c)+veste(decote(y),c)+L("M121 192Q137 188 150 208Q163 188 179 192",K,2.4)+L(`M134 ${y+2}Q150 ${y+8} 166 ${y+2}`,K,2.4);
+const mg=(d,c)=>{const[x,y]=d.slice(1).split("L")[0].split(" "),o=`<circle cx="${x}" cy="${y}" r=`;return o+`"9" fill="${K}"/>`+L(d,K,18,'style="stroke-linecap:butt"')+L(d,c,13.5,'style="stroke-linecap:butt"')+o+`"6.8" fill="${c}"/>`};
+const tee=c=>{const y=252;return veste(`M120 150H138Q150 188 162 150H180L182 192Q174 204 179 216V${y}Q150 ${y+8} 121 ${y}V216Q126 204 118 192Z`,c)+L("M139 170Q150 188 161 170",K,2.4)+L(`M130 ${y+3}Q150 ${y+9} 170 ${y+3}`,K,2.4)};
+const curta=c=>mg("M119 188L108 232",c)+mg("M181 188L192 231",c);
+const manga=c=>BR.map(d=>mg(d,c)).join("");
+const pelo=(d,c,w)=>L(d,K,w+4,'stroke-dasharray="1 8"')+L(d,c,w,'stroke-dasharray="1 8"')+L(d,c,w*.65);
+const TOPS=[["Top de alça",c=>reg(c,246)],["Baby tee",c=>[tee(c),curta(c)]],["Tee cruz",c=>[tee(c)+P("M145 206h10v10h11v10h-11v15h-10v-15h-11v-10h11Z",c==CORES[0]?"#fff":"#1c1a20"),curta(c)]],
+["Corselet",c=>reg(c,276)+L("M142 212L140 272M158 212L160 272M144 226l12 9m0-9l-12 9m0 6l12 9m0-9l-12 9","#fff",1.4)],
+["Tomara que caia",c=>veste(decote(254),c)+`<clipPath id="tq"><path d="${TORSO}"/></clipPath><g clip-path="url(#tq)">${L("M112 192H121Q137 188 150 208Q163 188 179 192H188M110 257Q150 263 190 257",K,2.6)}</g>`],
+["Manga longa",c=>[reg(c,264),manga(c)]],
+["Top coração",c=>L("M136 198L141 170M164 198L159 170","#ddd",2,'stroke-dasharray="1 5"')+roupa("M150 260Q104 232 114 200Q128 180 150 200Q172 180 186 200Q196 232 150 260Z",c)],
+["Ombro a ombro",c=>[veste(decote(258),c)+L("M117 193Q150 210 183 193",K,10)+L("M117 193Q150 210 183 193",c,6),mg("M116 200L107 233",c)+mg("M184 200L192 232",c)]],
+["Jaqueta de pelo",c=>[reg("#1c1a20",250),manga(c)+pelo("M122 184L132 258M178 184L168 258",c,18)+pelo("M95 318h6M206 314h6",c,22)]],
+["Renda e laço",c=>reg(c,258)+L("M124 192Q137 188 150 207Q163 188 176 192M134 258Q150 266 166 258","#fff",6,'stroke-dasharray="0 6"')+P("M150 211l-11-6v13ZM150 211l11-6v13Z","#e0224f")]];
+const cos="M133 272H167Q184 296 188 318";
+const saia=(c,y,w)=>P(`${cos}L${150+w} ${y}Q150 ${y+12} ${150-w} ${y}L112 318Q116 296 133 272Z`,c);
+const pregas=y=>L(`M138 292L124 ${y}M150 292V${y+4}M162 292L176 ${y}`,"#ffffff55",2);
+const SAIAS=[["Mini justa",c=>veste(faixa(270,355),c,1)],["Plissada",c=>saia(c,364,60)+pregas(364)],
+["Balonê",c=>P("M133 272H167Q184 296 188 306Q232 345 196 384Q150 400 104 384Q68 345 112 306Q116 296 133 272Z",c)+pregas(380)],
+["Longa com fenda",c=>P(`${cos}Q184 430 204 580Q185 590 170 585L168 420Q150 570 110 590Q122 430 112 318Q116 296 133 272Z`,c)],
+["Babados",c=>saia(c,396,62)+L("M104 338Q150 352 196 338M94 368Q150 386 206 368",K,2)+L("M90 396Q150 414 210 396",c,9,'stroke-dasharray="0 10"')],
+["Xadrez",c=>saia(c,366,50)+L("M124 300L108 365M146 285L140 372M168 295L178 370M114 322Q150 334 186 322M106 346Q150 360 194 346","#ffffff80",3)]];
+SAIAS.push(["Balão e cinto",c=>P("M133 272H167Q186 296 190 308Q222 340 198 368Q182 384 172 372Q160 388 150 374Q140 388 128 372Q118 384 102 368Q78 340 110 308Q114 296 133 272Z",c)+L("M130 310Q122 340 130 368M150 310V372M170 310Q178 340 170 368","#00000030",2)+L("M126 292Q150 304 175 292",K,13)+L("M126 292Q150 304 175 292","#2a232d",9)+L("M130 293Q150 304 171 293","#ddd",3.5,'stroke-dasharray="0 8"')+C(150,299,5,"#c9c9d6")]);
+const sh=(c,y)=>P(`${cos}L187 ${y}Q168 ${y+4} 153 ${y}L150 345L147 ${y}Q132 ${y+4} 113 ${y}L112 318Q116 296 133 272Z`,c)+L("M133 283H167","#ffffff80",2);
+const calca=(c,j,w)=>P(`${cos}Q192 380 172 455L${165+w} 600H${151-w/3}L150 360L${149+w/3} 600H${135-w}L128 455Q108 380 112 318Q116 296 133 272Z`,c)+L("M133 283H167","#ffffff80",2);
+const CALCAS=[["Skinny",c=>veste(faixa(268,590),c,1)+L("M130 282H170M150 282V330",K,1.5)],["Flare",c=>calca(c,0,16)],["Cargo",c=>calca(c,0,12)+[104,174].map(x=>P(`M${x} 395h22v34h-22Z`,c)).join("")],
+["Amarrada",c=>calca(c,0,4)+[123,177].map(x=>L(`M${x} 335`+Array.from({length:13},(_,i)=>`L${x+(i%2?6:-6)+(x<150?1:-1)*i} ${345+i*17}`).join(""),"#f3bd90",5)).join("")],
+["Short jeans",c=>sh(c,356)+L("M114 354l-2 7m10-6v7m60-8l3 7","#fff",1.5)],["Shortinho alto",c=>sh(c,344)],["Bike short",c=>veste(faixa(270,400),c,1)]];
+const vst=(c,y,w)=>alca(c)+larga(P(`M135 262H165Q170 290 188 318L${150+w} ${y}Q150 ${y+14} ${150-w} ${y}L112 318Q130 290 135 262Z`,c))+veste(decote(266),c)+L("M116 190Q137 186 150 205Q163 186 184 190",K,2.4);
+const VEST=[["Tubinho",c=>alca(c)+veste(`M100 190Q137 184 150 205Q163 184 200 190V372Q150 382 100 372Z`,c,1)],["Rodado",c=>vst(c,400,76)+pregas(398)],["Babydoll",c=>vst(c,375,64)+L("M92 376Q150 396 208 376M126 192Q150 212 174 192",c,15,'stroke-dasharray="0 9"')],
+["Gala longo",c=>vst(c,588,72)+L("M165 300L196 575","#ffffff66",3)],["Com recortes",c=>vst(c,385,36)+`<g fill="#00000000">`+P("M150 214q18 22 0 36q-18-14 0-36ZM134 262Q148 280 120 306Q134 282 134 262ZM166 262Q152 280 180 306Q166 282 166 262Z","var(--pele)")+"</g>"],
+["Vichy",c=>vst(c,380,60)+L("M122 320H178M112 345H188M101 368H199M136 262L122 382M150 262V390M164 262L178 382","#ffffffb0",5)]];
+const PES="M135 595Q131 622 119 630Q142 637 150 598ZM165 595Q169 622 181 630Q158 637 150 598Z";
+const nasPernas=(m,ds=[TORSO,LEG1,LEG2,PES])=>{const i="m"+uid++;return `<clipPath id="${i}">${ds.map(d=>`<path d="${d}"/>`).join("")}</clipPath><g clip-path="url(#${i})">${m}</g>`};
+const meia=(y,c,op=1)=>`<g opacity="${op}">${P(PES,c)}${veste(`M80 ${y}Q150 ${y+7} 220 ${y}V620H80Z`,c,1)}</g>`+nasPernas(L(`M80 ${y+1}Q150 ${y+8} 220 ${y+1}`,K,2.6));
+const MEIAS=[["Arrastão",c=>{const i="n"+uid++;return `<defs><pattern id="${i}" width="9" height="9" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><path d="M0 0H9M0 0V9" stroke="${c}" stroke-width="2.4" fill="none"/></pattern></defs>`+nasPernas(`<rect x="80" y="300" width="140" height="320" fill="url(#${i})"/>`+L("M80 301Q150 310 220 301",c,5))}],
+["Meia-calça",c=>meia(298,c,.8)+L("M150 345V598",K,1.8,'opacity=".6"')],
+["7/8 de renda",c=>meia(392,c,.92)+nasPernas(L("M80 400Q150 408 220 400",c,13)+L("M80 400Q150 408 220 400","#fff",6,'stroke-dasharray="0 7"'),[LEG1,LEG2])],
+["Listrada",c=>meia(440,"#fbf7f2")+nasPernas([452,482,512,542,572].map(y=>`<rect x="80" y="${y}" width="140" height="15" fill="${c}"/>`).join(""),[LEG1,LEG2])],
+["Polainas",c=>{const i="p"+uid++;return `<clipPath id="${i}"><rect x="80" y="468" width="140" height="130"/></clipPath><g clip-path="url(#${i})">${[LEG1,LEG2].map(d=>L(d,K,13)).join("")}${[LEG1,LEG2].map(d=>`<path d="${d}" fill="${c}" stroke="${c}" stroke-width="8"/>`).join("")}</g>`+L("M122 470H156M144 470H178",K,2.4)+nasPernas(L("M120 492q18 8 38 0M142 492q20 8 38 0M120 522q18 8 38 0M142 522q20 8 38 0M120 552q18 8 38 0M142 552q20 8 38 0","#00000045",3),[LEG1,LEG2])}],
+["Soquete",c=>meia(548,c)+nasPernas(L("M80 553Q150 560 220 553",c,10,'stroke-dasharray="0 7"'),[LEG1,LEG2])]];
+const pe=(c,y)=>{const t=Math.max(590,Math.min(y,604));return (y<590?meia(y,c):"")+P(`M133 ${t}H150L150 604Q151 635 137 636L118 635Q112 620 132 602ZM167 ${t}H150L150 604Q149 635 163 636L182 635Q188 620 168 602Z`,c)};
+const salto=(c,w)=>P(`M144 612h${w}l-1 24h-${w-2}ZM${156-w} 612h${w}l-1 24h-${w-2}Z`,c);
+const SAP=[["Scarpin",c=>pe(c,603)+salto(c,6)],["Plataforma",c=>pe(c,596)+P("M114 624h34v13h-34ZM152 624h34v13h-34Z",c)],["Bota alta",c=>salto(c,6)+pe(c,455)],
+["Coturno",c=>pe(c,540)+P("M116 623h34v11h-34ZM150 623h34v11h-34Z","#222")+L("M136 552l11 9m0-9l-11 9m17-9l11 9m0-9l-11 9","#ccc",1.6)],
+["Boneca",c=>pe(c,603)+L("M133 600h16M151 600h16",c,6)],["Sandália",c=>salto(c,5)+L("M137 580l12 14-18 14 8 14M163 580l-12 14 18 14-8 14M120 628h28M152 628h28",c,5)],
+["Tênis",c=>pe(c,588)+L("M118 628h28M154 628h28","#fff",6)],["Bota pelúcia",c=>pe(c,560)+[140,160].map(x=>L(`M${x} 500V590`,c,32,'stroke-dasharray="1 14"')+L(`M${x} 500V590`,c,21)).join("")]];
+const BOL=[["Baguete",c=>L("M205 318Q192 346 190 372M205 318Q232 340 236 372",c,5)+P("M184 372H244Q248 400 238 402H190Q180 400 184 372Z",c)],
+["Coração",c=>L("M205 320L214 365","#ccc",3,'stroke-dasharray="2 4"')+P("M214 412Q176 386 190 366Q204 354 214 372Q224 354 238 366Q252 386 214 412Z",c)],
+["Tiracolo",c=>L("M122 180L196 330",c,5)+P("M180 326h40v36h-40Z",c)+C(200,340,5,"#e8c45c")],["Mochila",c=>L("M122 184V250M178 184V250",c,8)+P("M70 210h40v70h-40Z",c)],
+["Clutch brilho",c=>P("M78 322h42v26h-42Z",c)+L("M84 330h2m10 8h2m10-9h2","#fff",4)]];
+// acessórios: [nome, lugar, desenho]
+const AC=[["Laço","cabeca",c=>P("M182 48Q154 24 158 54Q162 68 182 48Q210 24 206 54Q202 68 182 48L172 74M182 48L194 74",c)],
+["Tiara","cabeca",c=>L("M112 56Q150 18 188 56",c,7)],["Boina","cabeca",c=>P("M104 52Q90 8 150 10Q214 6 196 52Q150 28 104 52Z",c)],
+["Cowgirl","cabeca",c=>P("M80 52Q150 24 220 52Q190 76 150 58Q110 76 80 52ZM118 46Q112 0 136 12Q150 20 164 12Q188 0 182 46Q150 32 118 46Z",c)],
+["Óculos","rosto",c=>P("M114 82h30q0 24-16 22q-14-2-14-22ZM156 82h30q0 20-14 22q-16 2-16-22Z",c,'fill-opacity=".75"')+L("M144 86q6-5 12 0")],
+["Argolas","orelha",c=>[110,192].map(x=>`<circle cx="${x}" cy="122" r="12" fill="none" stroke="${c}" stroke-width="3.5"/>`).join("")],
+["Brinco coração","orelha",c=>[110,192].map(x=>L(`M${x} 126Q${x-15} 114 ${x-8} 108Q${x-2} 105 ${x} 112Q${x+2} 105 ${x+8} 108Q${x+15} 114 ${x} 126Z`,c,3)).join("")],
+["Gargantilha","pescoco",c=>L("M141 152Q150 158 160 152",c,7)+C(150,162,3,"#ddd")],["Colar","pescoco",c=>L("M140 166Q150 196 161 166",c,6,'stroke-dasharray="0 7"')],
+["Cinto de tachas","cinto",c=>L("M131 280Q150 290 169 280",K,13)+L("M131 280Q150 290 169 280",c,9)+L("M133 281Q150 290 167 281","#eee",4,'stroke-dasharray="0 8"')],
+["Luvas longas","maos",c=>L("M103 250L92 322L90 342M199 248L208 318L211 338",c,14)],["Manguitos","maos",c=>L("M102 256L92 322M199 254L208 318",c,16)+L("M102 256L92 322M199 254L208 318","#999",8,'stroke-dasharray="2 8"')],
+["Celular flip","objeto",c=>P("M82 308h22v52h-22Z",c)+P("M85 313h16v17h-16Z","#7fb7a0")+L("M88 340h10M88 348h10","#fff",3,'stroke-dasharray="2 3"')],
+["Fones com fio","fone",c=>L("M111 108Q108 170 150 215L150 300M190 108Q192 170 150 215",c,2.2)+C(111,106,5,c)+C(190,106,5,c)]];
+const renda=d=>L(d,K,6,'stroke-dasharray="0 6"')+L(d,"#fff",4,'stroke-dasharray="0 6"');
+const lc=(x,y)=>P(`M${x} ${y}l-8-5v10ZM${x} ${y}l8-5v10Z`,"#fff");
+const peca=(clip,c,pernas)=>veste(clip,c,pernas);
+const base="M110 232Q150 240 190 232";
+const roupa=(d,c)=>{const i="r"+uid++;return veste(d,c)+`<clipPath id="${i}"><path d="${TORSO}"/></clipPath><g clip-path="url(#${i})">${L(d,K,2.4)}</g>`};
+const SUT=[["Triângulo",c=>alca(c)+L("M138 197L134 173M162 197L166 173",c,3)+roupa("M120 232L137 195L150 230ZM180 232L163 195L150 230Z",c)+roupa(faixa(228,233),c)],
+["Taça de renda",c=>alca(c)+roupa("M112 208Q136 194 150 217Q164 194 188 208V232Q166 248 150 230Q134 248 112 232Z",c)+renda("M126 207Q139 200 149 216M174 207Q161 200 151 216")],
+["Meia taça e laço",c=>alca(c)+roupa("M112 213Q136 204 150 219Q164 204 188 213V232Q166 248 150 230Q134 248 112 232Z",c)+lc(150,221)],
+["Esportivo",c=>reg(c,240)+L("M128 235Q150 244 172 235","#fff",3)],
+["Coração",c=>alca(c)+roupa(base,c)+roupa("M150 242Q116 232 116 212Q120 192 137 196Q148 200 150 213Q152 200 163 196Q180 192 184 212Q184 232 150 242Z",c)],
+["Faixa rendada",c=>roupa("M105 206Q150 214 195 206V237Q150 247 105 237Z",c)+renda("M126 209Q150 217 174 209M129 237Q150 245 171 237")]];
+const baixa="M90 303Q150 314 210 303V317Q177 327 155 353H145Q123 327 90 317Z";
+const CALC=[["Clássica",c=>veste(baixa,c,1)+L("M116 305Q150 314 184 305",K,2)],
+["Cintura alta",c=>veste("M90 280Q150 289 210 280V320Q177 330 155 353H145Q123 330 90 320Z",c,1)+L("M130 282Q150 289 170 282",K,2)],
+["Boyshort",c=>veste("M90 300Q150 310 210 300V360H155L150 349L145 360H90Z",c,1)+L("M116 303Q150 312 184 303",K,2)],
+["Renda",c=>veste(baixa,c,1)+renda("M116 305Q150 315 184 305M117 318Q135 328 145 349M183 318Q165 328 155 349")],
+["Lacinho lateral",c=>veste(baixa,c,1)+lc(119,309)+lc(181,309)],
+["Cavada",c=>veste("M90 304Q150 316 210 304V309Q170 320 154 353H146Q130 320 90 309Z",c,1)+L("M117 306Q150 316 183 306",c,3)]];
+const cats=["Cabelo","Tops","Saias","Calças","Vestidos","Meias","Sapatos","Bolsas","Acessórios","Sutiãs","Calcinhas"];
+const SLOT=["cab","top","baixo","baixo","vest","meia","sap","bolsa","ac","sutia","calc"];
+const BOX=["50 0 200 270","95 160 110 130","70 262 160 160","80 262 140 345","65 165 170 430","90 315 120 285","100 440 100 200","60 170 200 250","70 0 160 380","105 165 90 85","100 270 100 95"];
+const ACBOX={pe:"125 550 50 50",cabeca:"80 0 140 90",rosto:"105 60 90 60",orelha:"92 90 118 56",pescoco:"130 140 40 60",cinto:"122 262 56 40",maos:"80 235 140 125",objeto:"74 300 40 68",fone:"95 95 110 215"};
+const temas={praia:"Tarde na praia",passeio:"Passeio chique",festa:"Noite de festa",coquette:"Chá coquette",gotico:"Noite gótica"},TK=Object.keys(temas);
+const I=[];
+[CAB,TOPS,SAIAS,CALCAS,VEST,MEIAS,SAP,BOL,AC,SUT,CALC].forEach((arr,cat)=>arr.forEach((x,n)=>I.push({cat,nome:x[0],f:x[x.length-1],lugar:cat==8?x[1]:null,
+cor:cat==0?[0,1,3,4,6][n%5]:cat==3&&n<3?5:[0,3,0,2,4,1,8][(n+cat)%7],preco:n<2?0:(n+1)*(cat==4?200:120),est:4+n+(cat==4?8:0),tema:TK[(n+cat)%5]})));
+const novo=(cat,nome,f,cor,lugar)=>I.push({cat,nome,f,lugar:lugar||null,cor,preco:300+(I.length%7)*100,est:8+I.length%9,tema:TK[I.length%5]});
+const topo=`<path d="${TORSO}"/>`;
+const noCorpo=(m,ds=[TORSO,LEG1,LEG2])=>{const i="k"+uid++;return `<clipPath id="${i}">${ds.map(d=>`<path d="${d}"/>`).join("")}</clipPath><g clip-path="url(#${i})">${m}</g>`};
+const tufo=(x,y,r,c)=>[0,1,2,3,4,5,6].map(i=>C(x+Math.cos(i*.9)*r*.6,y+Math.sin(i*.9)*r*.6,r*.55,c)).join("")+`<circle cx="${x}" cy="${y}" r="${r*.7}" fill="${c}"/>`;
+const tranca=(x,c)=>[0,1,2,3,4,5,6].map(i=>`<ellipse cx="${x+(i%2?3:-3)}" cy="${104+i*15}" rx="11" ry="11" fill="${c}" stroke="${K}" stroke-width="2"/>`).join("")+lc(x,212);
+const franjinha="M108 88Q106 32 150 32Q196 32 193 88Q186 62 170 62L162 74L158 58L148 72L142 58L128 74L130 60Q112 66 108 88Z";
+// cabelos
+novo(0,"Ondas com franja",c=>[P(onda,c),P(franjinha,c)+P("M110 80Q90 140 108 200Q96 150 122 96ZM190 80Q212 140 192 200Q204 150 178 96Z",c)],10);
+novo(0,"Extra longo",c=>[P("M150 28Q94 30 98 100L78 430Q108 452 136 420L140 160H160L164 420Q192 452 222 430L202 100Q206 28 150 28Z",c),P(meio,c)],4);
+novo(0,"Chiquinhas curtas",c=>[P(touca,c)+P("M112 52Q56 34 66 98Q74 130 52 156Q92 160 98 120Q96 84 122 66ZM188 52Q244 34 234 98Q226 130 248 156Q208 160 202 120Q204 84 178 66Z",c),P(franjinha,c)+C(112,52,8,"#f58fb5")+C(188,52,8,"#f58fb5")],3);
+novo(0,"Tranças com pompom",c=>[P(touca,c),P(meio,c)+tranca(102,c)+tranca(198,c)+tufo(104,56,20,"#f77fb4")+tufo(196,56,20,"#f77fb4")],2);
+novo(0,"Crespo longo",c=>[P(onda,c)+Array.from({length:19},(_,i)=>C(93+(i%2)*9,92+i*12,9,c)+C(207-(i%2)*9,92+i*12,9,c)).join(""),P(meio,c)+L("M106 100q-10 12 0 24t0 24t0 24M194 100q10 12 0 24t0 24t0 24","#ffffff66",3)],3);
+// tops
+novo(1,"Cami com amarração",c=>[alca(c)+veste("M114 192Q137 188 150 208Q163 188 186 192V285L158 292L150 232L142 292L114 285Z",c)+lc(150,226)],18);
+novo(1,"Rosa de pontas",c=>alca(c)+veste("M114 192Q137 188 150 208Q163 188 186 192V262L168 284L150 252L132 284L114 262Z",c)+L("M126 236Q150 246 174 236","#e0526e",3),23);
+novo(1,"Babado de poá",c=>[reg(c,274),L("M118 200Q150 212 182 200",K,14)+L("M118 200Q150 212 182 200",c,10)+L("M118 207Q150 219 182 207",c,7,'stroke-dasharray="0 9"')],29);
+novo(1,"Tee listrada",c=>[tee(c),curta(c)],30);
+novo(1,"Regata esportiva",c=>veste("M100 150H132Q150 212 168 150H200V252Q150 260 100 252Z",c)+noCorpo(L("M132 150Q150 212 168 150M100 242Q150 252 200 242",K,2.4),[TORSO]),3);
+novo(1,"Renda florida",c=>reg(c,262)+noCorpo([0,1,2,3,4,5,6,7,8,9,10,11].map(i=>`<circle cx="${128+i%4*15+(i/4|0)*3}" cy="${212+(i/4|0)*17}" r="3.5" fill="none" stroke="#fff" stroke-width="2" stroke-dasharray="2 2"/>`).join(""),[TORSO]),23);
+novo(1,"Camisa e cardigã",c=>[tee("#fbf7f2")+veste("M100 150H136L148 260H100ZM164 150H200V260H152Z",c)+P("M139 168L150 190L134 200ZM161 168L150 190L166 200Z","#fff"),manga(c)],25);
+// saias
+novo(2,"Mini de babados",c=>saia(c,352,44)+L("M105 326Q150 340 195 326M100 346Q150 362 200 346",K,2)+L("M106 352Q150 368 194 352",c,9,'stroke-dasharray="0 10"'),28);
+novo(2,"Mini jeans cordão",c=>saia(c,356,36)+L("M134 282H166M150 282V350","#ffffff90",2)+L("M126 284Q118 330 128 372","#eee",3),18);
+// calças e shorts
+novo(3,"Short cargo",c=>sh(c,366)+[108,170].map(x=>P(`M${x} 322h22v26h-22Z`,c)).join(""),24);
+novo(3,"Jeans desfiado",c=>sh(c,350)+L("M112 352H146M154 352H188","#fff",5,'stroke-dasharray="1 4"')+L("M128 296q8 14 20 6M172 296q-8 14-20 6","#ffffffa0",2),18);
+novo(3,"Moletom largo",c=>P("M130 292H170Q200 322 198 360Q196 440 184 500Q188 555 172 585H154L150 375L146 585H128Q112 555 116 500Q104 440 102 360Q100 322 130 292Z",c)+L("M132 303H168M118 560Q132 575 146 560M154 560Q168 575 182 560","#00000040",3)+lc(150,303)+L("M146 308l-5 34M154 308l5 34","#f58fb5",3),1);
+// vestidos e macacões
+novo(4,"Macacão vinil",c=>[veste("M0 156H300V600H0Z",c,1)+noCorpo(L("M150 170V335","#00000070",2)+L("M150 345V590",K,2.5)+L("M128 215q-6 20 8 28M121 330Q116 400 133 450M176 330Q184 400 167 450M135 480L140 570","#ffffff90",5)),manga(c)],2);
+novo(4,"Pijama de corações",c=>vst(c,372,56)+L("M97 374Q150 394 203 374","#fff",9,'stroke-dasharray="0 9"')+noCorpo(L("M118 195Q150 215 182 195","#fff",8,'stroke-dasharray="0 8"'),[TORSO])+lc(150,232),31);
+novo(4,"Vestido toalha",c=>veste("M100 196Q150 208 200 194V366Q172 354 150 370Q126 384 100 372Z",c,1)+noCorpo(L("M118 215Q150 232 185 205M115 275Q150 300 190 268M112 320Q140 350 185 335","#ffffff80",3)),14);
+novo(4,"Camisola leve",c=>vst(c,368,60)+L("M120 200Q150 216 180 200M96 370Q150 388 204 370","#fff",7,'stroke-dasharray="0 7"'),22);
+// meias
+novo(5,"Tricô com pompom",c=>meia(462,c)+noCorpo(L("M125 470V590M135 470V590M145 470V590M155 470V590M165 470V590M175 470V590","#00000025",2),[LEG1,LEG2])+tufo(124,470,9,"#fff")+tufo(176,470,9,"#fff"),1);
+// sapatos
+novo(6,"Gladiadora trançada",c=>noCorpo(L([0,1].map(k=>`M${122+k*32} 470l24 24l-24 24l24 24l-24 24l20 24M${146+k*32} 470l-24 24l24 24l-24 24l24 24l-20 24`).join(""),c,4),[LEG1,LEG2])+pe(c,596)+salto(c,7),9);
+novo(6,"Anabela",c=>pe(c,598)+P("M118 626L148 612V638H118ZM182 626L152 612V638H182Z","#d9b27c")+L("M133 592h16M151 592h16",c,5),2);
+novo(6,"Salto com flor",c=>pe(c,603)+salto(c,5)+tufo(140,598,7,"#fff")+tufo(160,598,7,"#fff"),7);
+novo(6,"Tênis listrado",c=>pe(c,576)+L("M118 628h28M154 628h28","#fff",8)+L("M128 618l8-14M135 620l8-14M172 618l-8-14M165 620l-8-14","#222",3),1);
+novo(6,"Botinha com pompom",c=>pe(c,548)+L("M128 550h24M148 550h24","#fff",16,'stroke-dasharray="0 8"')+tufo(138,572,8,"#fff")+tufo(162,572,8,"#fff"),23);
+// bolsas
+novo(7,"Nécessaire",c=>L("M205 320Q222 336 214 356",c,5)+P("M190 354Q214 344 238 354V388Q214 400 190 388Z",c)+L("M190 362Q214 354 238 362","#fff",3)+lc(214,374),23);
+// acessórios
+novo(8,"Bobes",c=>[[122,44],[150,32],[178,44],[110,70],[190,70]].map(([x,y])=>P(`M${x-14} ${y-9}h28v18h-28Z`,c)+L(`M${x-8} ${y-9}v18M${x} ${y-9}v18M${x+8} ${y-9}v18`,"#fff",1.5)).join(""),23,"cabeca");
+novo(8,"Faixa macia",c=>L("M109 70Q150 22 191 70",K,18)+L("M109 70Q150 22 191 70",c,13),14,"cabeca");
+novo(8,"Fitas longas",c=>L("M186 60Q196 120 184 200M190 62Q214 130 200 214",c,5)+lc(186,58)+P("M186 58l-16-12v22ZM186 58l16-12v22Z",c),23,"cabeca");
+novo(8,"Pompons",c=>tufo(102,52,18,c)+tufo(198,52,18,c),3,"cabeca");
+novo(8,"Pingente",c=>L("M140 164L150 188L160 164","#d9ad5c",2.5)+C(150,192,5,c),18,"pescoco");
+novo(8,"Brinco bolinha",c=>C(111,122,6,c)+C(189,122,6,c),6,"orelha");
+novo(8,"Cinto de argolas",c=>L("M118 298Q150 318 184 300",c,8,'stroke-dasharray="1 11"')+L("M182 300Q196 340 184 380",c,8,'stroke-dasharray="1 11"'),7,"cinto");
+novo(8,"Pulseiras",c=>L("M88 302l16 3M86 309l16 3M196 305l16-3M198 312l16-3",c,5),3,"maos");
+novo(8,"Tornozeleira",c=>L("M132 578Q142 586 150 578M150 578Q158 586 168 578",c,6,'stroke-dasharray="0 6"'),7,"pe");
+const fest=(mes,cat,nome,f,cor,lugar)=>{novo(cat,nome,f,cor,lugar);I.at(-1).mes=mes};
+const pluma=(d,w=13,c="#fbf7f2")=>L(d,K,w+3,'stroke-dasharray="1 6"')+L(d,c,w,'stroke-dasharray="1 6"')+L(d,c,w*.6);
+const justo=(c,y)=>veste(`M80 193Q137 188 150 208Q163 188 220 193V${y}H80Z`,c,1);
+const noel=c=>justo(c,382)+pluma("M122 198Q137 192 150 210Q163 192 178 198")+pluma("M102 378Q150 390 198 378",17);
+// Natal
+fest(11,4,"Mamãe Noel",c=>noel(c)+L("M130 268Q150 276 170 268",K,15)+C(150,272,6,"#e8c45c"),2);
+fest(11,4,"Paetê com coração",c=>[justo(c,368)+P("M150 236q-22-14-12-26q8-8 12 4q4-12 12-4q10 12-12 26Z","#fff")+L("M130 290h2m34-30h2m-30 70h2m26 14h2m-6-60h2","#fff",5)+pluma("M104 362Q150 380 196 362",9),manga(c)],13);
+fest(11,4,"Body de neve",c=>justo(c,330)+pluma("M104 330Q150 350 196 330",24)+[132,168].map(x=>P(`M${x} 196l-11-7v14ZM${x} 196l11-7v14Z`,"#1c1a20")).join(""),1);
+fest(11,4,"Suéter festivo",c=>[justo(c,372)+L("M134 258v28m-14-14h28m-24-10l20 20m0-20l-20 20M170 320v16m-8-8h16M128 330v16m-8-8h16","#fff",3),manga(c)],2);
+fest(11,4,"Longo com estola",c=>vst(c,590,52)+pluma("M122 192Q92 230 96 300M178 192Q208 230 204 300",30),1);
+fest(11,1,"Casaco pelúcia",c=>[reg("#bfe3f5",240),manga(c)+pluma("M122 186L120 262M178 186L180 262",22,c)+pluma("M96 318h6M204 314h8",26,c)],18);
+fest(11,1,"Puffer curta",c=>[reg("#cdd3d8",240),manga(c)+P("M114 180Q130 176 138 182L134 264H112ZM186 180Q170 176 162 182L166 264H188Z",c)+L("M113 208h24M112 236h23M163 208h24M165 236h23",K,2)],1);
+fest(11,2,"Brilho de gelo",c=>saia(c,352,40)+L("M130 300h2m30 10h2m-22 24h2m30 8h2m-56-4h2","#fff",5),18);
+fest(11,2,"Babados de neve",c=>saia(c,362,56)+L("M108 322Q150 338 192 322M98 344Q150 362 202 344",K,2)+pluma("M96 362Q150 378 204 362",8),1);
+fest(11,8,"Gorro Noel",c=>P("M106 62Q112 8 160 12Q204 16 210 78L190 66Q180 40 188 62Z",c)+pluma("M106 62Q148 40 192 60",17)+C(210,82,11,"#fbf7f2"),2,"cabeca");
+fest(11,8,"Tiara de rena",c=>L("M112 56Q150 20 188 56",c,7)+L("M122 40L106 6M112 22L94 16M116 30l12-18M178 40l16-34M188 22l18-6M184 30l-12-18","#7a4a2a",6),2,"cabeca");
+fest(11,8,"Protetor de orelha",c=>L("M110 80Q104 30 150 30Q196 30 190 80",c,6)+C(108,92,17,c)+C(192,92,17,c),1,"cabeca");
+fest(11,8,"Laço grande",c=>P("M150 36Q96 -2 102 40Q104 62 150 36Q196 -2 198 40Q196 62 150 36L128 78L144 80ZM150 36L172 78L156 80Z",c),1,"cabeca");
+fest(11,8,"Cinto Noel",c=>L("M128 272Q150 282 172 272",K,18)+L("M128 272Q150 282 172 272",c,14)+P("M142 268h16v16h-16Z","#e8c45c"),0,"cinto");
+fest(11,8,"Luvas de gala",c=>L("M103 250L92 322L90 342M199 248L208 318L211 338",c,15)+pluma("M96 254h14M194 250h14",9),2,"maos");
+fest(11,8,"Bengala doce",c=>L("M90 600V340Q90 318 74 322Q64 326 66 340","#fbf7f2",10)+L("M90 600V340Q90 318 74 322Q64 326 66 340",c,10,'stroke-dasharray="8 12" style="stroke-linecap:butt"'),2,"objeto");
+fest(11,5,"Polainas de neve",c=>[[140,139],[160,161]].map(([a,b])=>pluma(`M${a} 488L${b} 588`,30,c)).join(""),1);
+fest(11,5,"3/4 de inverno",c=>meia(470,c)+pluma("M122 472H178",9),18);
+fest(11,6,"Plataforma neve",c=>pe(c,470)+P("M116 626h34v14h-34ZM150 626h34v14h-34Z",c)+C(140,500,8,"#fbf7f2")+C(160,500,8,"#fbf7f2"),1);
+fest(11,6,"Patins",c=>pe(c,560)+L("M120 646H148M154 646H182M128 636v10M142 636v10M160 636v10M174 636v10","#9aa6b5",4),1);
+// Halloween, junina e carnaval
+fest(9,4,"Vestido de bruxa",c=>[vst(c,430,66)+L("M84 428l14 14l13-12l13 14l13-12l13 14l13-12l13 14l13-12l13 12",c,9),manga(c)],0);
+fest(9,1,"Top abóbora",c=>reg(c,256)+P("M134 220l8 10h-14ZM166 220l6 10h-14ZM134 240q16 12 32 0l-8 3-8-3-8 3Z","#1c1a20"),26);
+fest(9,8,"Chapéu de bruxa",c=>P("M82 66Q150 40 218 66Q150 86 82 66ZM112 60Q130 40 142 4Q156 -4 176 12L160 14Q172 40 188 60Q150 48 112 60Z",c),0,"cabeca");
+fest(9,8,"Orelhinhas de gato",c=>L("M112 56Q150 24 188 56",c,6)+P("M112 52L108 14L140 36ZM188 52L192 14L160 36Z",c),0,"cabeca");
+fest(9,7,"Bolsa abóbora",c=>L("M205 320q20 16 8 40",c,5)+P("M214 354q-32 0-28 22q4 18 28 14q24 4 28-14q4-22-28-22Z",c),26);
+fest(5,4,"Vestido junino",c=>vst(c,396,70)+L("M90 360Q150 380 210 360","#fbf7f2",8)+L("M84 392Q150 412 216 392","#ffd34d",9,'stroke-dasharray="0 10"'),12);
+fest(5,8,"Chapéu de palha",c=>P("M80 62Q150 34 220 62Q150 84 80 62ZM116 56Q116 14 150 14Q184 14 184 56Q150 46 116 56Z",c),7,"cabeca");
+fest(1,1,"Top de brilho",c=>reg(c,250)+L("M130 215h2m34 8h2m-22 18h2","#fff",6),13);
+fest(1,2,"Saia de franjas",c=>saia(c,345,38)+L("M104 345v30m12-28v32m12-30v32m12-31v32m12-32v32m12-32v32m12-33v32m12-34v30",c,5),7);
+fest(1,8,"Tiara de flores",c=>[112,130,150,170,188].map((x,i)=>C(x,[58,40,34,40,58][i],10,c)+C(x,[58,40,34,40,58][i],4,"#ffe08a")).join(""),3,"cabeca");
+const id=(cat,n)=>I.indexOf(I.filter(x=>x.cat==cat)[n]);
+let s={m:20000,xp:0,e:5,t:"praia",cena:0,nome:"",idade:0,energia:100,fome:100,vez:Date.now(),t0:0,corpo:{},pele:1,olho:0,boca:0,sombra:0,cor:{},tem:[],usa:{cab:id(0,0),top:id(1,1),baixo:id(2,6),sap:id(6,7)},ac:{objeto:id(8,12)}};
+s.tem=[...Object.values(s.usa),...Object.values(s.ac)];s.cor={[id(0,0)]:0,[id(1,1)]:0,[id(2,6)]:1,[id(6,7)]:0,[id(8,12)]:0};
+try{Object.assign(s,JSON.parse(localStorage.getItem("busy4")||"{}"))}catch(e){}
+s.usa.sutia??=id(9,0);s.usa.calc??=id(10,0);s.cor[s.usa.sutia]??=1;s.cor[s.usa.calc]??=1;s.tem.push(s.usa.sutia,s.usa.calc);
+function aviso(t){fala(t);const m=$("msg");m.classList.add("alerta");clearTimeout(m.t);m.t=setTimeout(()=>m.classList.remove("alerta"),3000)}
+let doc=null,posX=310,ocupada=false;
+function salvar(quieto){s.t0=Date.now();try{localStorage.setItem("busy4",JSON.stringify(s))}catch(e){}const ok=()=>{if(!quieto)aviso("Mudança salva!")};if(!doc){ok();return}doc.set({json:JSON.stringify(s)}).then(ok,()=>{if(!quieto)aviso("Mudança salva só neste aparelho.")})}
+function capa(){const tem=!!s.nome;$("nome").hidden=$("idade").hidden=tem;$("bjogar").textContent=tem?"Continuar, "+s.nome:"Criar jogo";$("bnovo").hidden=!tem}
+function tempo(){const dt=Math.max(0,Date.now()-s.vez)/60000;s.vez=Date.now();s.fome=Math.max(0,s.fome-dt*.8);s.energia=Math.max(0,s.energia-dt*(s.fome<20?1.2:.5))}
+function depois(){const t=pendentes().reduce((n,i)=>n+I[i].preco,0);document.querySelector('[data-m=salvar]').textContent=t?`Salvar ($${t})`:"Salvar";
+if(FESTA[MES]&&!$("abas").querySelector('[data-a="11"]'))$("abas").insertAdjacentHTML("afterbegin",`<button data-a="11" class="${aba==11&&modo!="beleza"?"on":""}">★ ${FESTA[MES]}</button>`);$("bdormir").hidden=s.cena!=1;$("bgel").hidden=s.cena!=7;$("boneca").style.left=modo?"":posX+"px";
+if(modo=="geladeira"){$("painel").classList.add("cen");$("loja").className="cen";$("cores").innerHTML="O que vai ser?";$("loja").innerHTML=COMES.map((c,i)=>`<button data-f="${i}"><svg viewBox="-24 -44 48 66">${c[1]}</svg><span>${c[0]}</span></button>`).join("")}}
+const MES=new Date().getMonth(),FESTA={11:"Natal",9:"Halloween",5:"Junina",1:"Carnaval"};
+const meu=i=>i==null||!I[i].preco||s.tem.includes(i);
+const vestidos=()=>[...Object.values(s.usa),...Object.values(s.ac)].filter(i=>i!=null);
+const pendentes=()=>vestidos().filter(i=>!meu(i));
+const copia=()=>JSON.parse(JSON.stringify({usa:s.usa,ac:s.ac}));
+function limpar(){s.base??=copia();for(const g of["usa","ac"])for(const k in s[g])if(!meu(s[g][k]))s[g][k]=s.base[g][k]??null}
+function estacao(){let tirou=false;for(const g of["usa","ac"])for(const k in s[g]){const i=s[g][k];if(i!=null&&I[i].mes!=null&&I[i].mes!=MES){s[g][k]=null;tirou=true}}if(tirou&&s.usa.vest==null){s.usa.top??=id(1,1);s.usa.baixo??=id(2,6)}}
+function extra(d){if(ocupada)return true;
+if(d.w||["beleza","corpo","cenarios","desfile","fechar","closet","geladeira","dormir"].includes(d.m))limpar();
+if(d.m=="closet"){modo="closet";foco=null;pag=0;tela();return true}
+if(d.m=="jogar"){if(!s.nome){const n=$("nome").value.trim(),i=+$("idade").value;if(!n||!(i>=5&&i<100)){$("nome").placeholder="Escreva nome e idade";return true}s.nome=n;s.idade=i;salvar()}$("inicio").hidden=true;s.vez=Math.min(s.vez,Date.now());tempo();aviso(`Oi, ${s.nome}! Use Andar para visitar a casa.`)}
+else if(d.m=="novo"){s.nome="";s.idade=0;capa();return true}
+else if(d.m=="salvar"){const p=pendentes(),t=p.reduce((n,i)=>n+I[i].preco,0);if(t>s.m){aviso(`Faltam ${t-s.m} moedas para essa compra. Desfile para ganhar mais.`);return true}s.m-=t;s.tem.push(...p);salvar();tela();return true}
+else if(d.m=="virar")vista=vista=="frente"?"costas":"frente";
+else if(d.m=="geladeira"){modo="geladeira";vista="frente"}
+else if(d.w){const q=+d.w,casa=[0,1,7,2];let n=posX+q*150;ocupada=true;vista="frente";const el=$("boneca");el.style.transform="";el.classList.add("anda");
+if(n>640||n<80){const k=casa.indexOf(s.cena);s.cena=casa[(k+q+casa.length)%casa.length];poeCena();el.style.transition="none";el.style.left=(q>0?20:620)+"px";el.offsetWidth;el.style.transition="";n=q>0?200:450}
+posX=n;tela();setTimeout(()=>{ocupada=false;vista="frente";el.style.transform="";el.classList.remove("anda");tela()},1050);return true}
+else if(d.m=="dormir"){ocupada=true;const z=$("sono");z.hidden=false;z.innerHTML=`<svg viewBox="0 0 844 390" preserveAspectRatio="xMidYMid slice"><circle cx="660" cy="70" r="30" fill="#fff1c4"/><rect x="242" y="14" width="360" height="190" rx="60" fill="#d6a9c4"/><rect x="262" y="80" width="320" height="320" rx="20" fill="#fbf6fa"/><ellipse cx="422" cy="95" rx="125" ry="55" fill="#fff"/><rect x="252" y="200" width="340" height="210" rx="30" fill="#c3a5dc"/><text x="525" y="75" fill="#fff" font-size="36">z z Z</text></svg><div id="rostinho" style="position:absolute;left:50%;margin-left:-150px;width:300px;top:3%;height:96%"></div>`;
+const[cb,cf]=desenho(s.usa.cab);pix($("rostinho"),`<svg viewBox="40 0 220 450" style="--pele:${PELE[s.pele]}">${P("M141 130V166Q136 174 118 182L108 215H192L182 182Q164 174 159 166V130Z","var(--pele)")+`<path d="M92 205Q150 190 208 205V450H92Z" fill="#c3a5dc"/>`}${cb}${rosto()}<g fill="var(--pele)"><ellipse cx="132" cy="94" rx="15" ry="13"/><ellipse cx="169" cy="94" rx="15" ry="13"/></g>${L("M121 94q11 8 22 0M158 94q11 8 22 0",K,3)}${cf}</svg>`,132,270);
+setTimeout(()=>{z.hidden=true;ocupada=false;s.energia=100;tela();salvar(1);aviso("Dormiu bem! Energia cheia.")},4500);return true}
+else if(d.f){const i=+d.f,c=COMES[i];modo="";ocupada=true;let n=0;gole={i,alto:false};tela();const t=setInterval(()=>{n++;gole.alto=n%2==1;tela();if(n>=6){clearInterval(t);gole=null;ocupada=false;s.fome=Math.min(100,s.fome+c[2]*2);s.energia=Math.min(100,s.energia+c[3]);tela();salvar(1);aviso(`${c[0]}: que delícia!`)}},750);return true}
+else return false;tela();return true}
+(async()=>{try{const db=await claude.use("db"),u=await claude.use("user");if(!db||!u)return;doc=db.collection("data/users/"+await u.id()).doc("jogo");const sn=await doc.get();if(sn.exists){const x=JSON.parse(sn.data().json);if((x.t0||0)>(s.t0||0)&&!ocupada){Object.assign(s,x);limpar();capa();tela()}}}catch(e){}})();
+setTimeout(()=>{limpar();capa();poeCena();tela()});setInterval(()=>{tempo();if(!ocupada&&!$("inicio").hidden==false)tela()},30000);
+if(!s.bonus){s.m+=30000;s.bonus=1}
+let aba=1,pag=0,modo="",foco=null;
+const cor=i=>(I[i].cat==0?TINTA:CORES)[s.cor[i]??I[i].cor];
+const desenho=i=>{if(i==null)return["",""];const r=I[i].f(cor(i));return Array.isArray(r)?r:[r,""]};
+const olho=(x,l)=>`<ellipse cx="${x}" cy="94" rx="12.5" ry="11" fill="#fff"/><circle cx="${x+1}" cy="95" r="9" fill="${OLHO[s.olho]}"/><circle cx="${x+1}" cy="96" r="5" fill="#170a0e"/><circle cx="${x+4}" cy="91" r="3.2" fill="#fff"/><circle cx="${x-3}" cy="99" r="1.6" fill="#fff"/>`+L(`M${x-13} 91Q${x} 77 ${x+13} 91`,K,5)+L(`M${x+l*12} 89l${l*6}-5`,K,3)+L(`M${x-9} 72Q${x} 68 ${x+9} 72`,"#5a3426",2.5);
+const rosto=()=>P("M111 80Q111 38 150 38Q190 38 189 82Q189 112 171 127Q150 146 129 127Q111 112 111 80Z","var(--pele)")+`<g fill="#f0607a" opacity=".38"><ellipse cx="124" cy="111" rx="9" ry="5"/><ellipse cx="176" cy="111" rx="9" ry="5"/></g>`+(s.sombra?`<g fill="${SOMBRA[s.sombra]}" opacity=".6"><ellipse cx="132" cy="86" rx="17" ry="10"/><ellipse cx="169" cy="86" rx="17" ry="10"/></g>`:"")+olho(132,-1)+olho(169,1)+L("M149 108l3 2","#a8604a",2.5)+P("M141 120Q146 115 150 119Q154 115 159 120Q150 133 141 120Z",BOCA[s.boca])+L("M147 124h5","#ffffffaa",2);
+const braco=d=>L(d,K,15.5)+L(d,"var(--pele)",11);
+const pele=()=>{const ds=[TORSO,LEG1,LEG2],i="s"+uid++;return L(TORSO,K,4.6)+BR.map(d=>L(d,K,16.5)).join("")+`<path d="${TORSO}" fill="var(--pele)"/>`+BR.map(d=>L(d,"var(--pele)",12)).join("")+`<clipPath id="${i}">${ds.map(d=>`<path d="${d}"/>`).join("")}</clipPath><g clip-path="url(#${i})" opacity=".2">${ds.map(d=>L(d,"#8a2f18",11)).join("")}</g>`+L("M124 197Q127 205 123 212M176 197Q173 205 177 212",K,1.5)+L("M143 268Q139 290 143 306M157 268Q161 290 157 306M124 322Q138 336 146 350M176 322Q162 336 154 350M125 452q8 6 17 2M175 452q-8 6-17 2","#8a2f18",1.8,'opacity=".4"')};
+function molda(c){const v=s.corpo,g=1+.043*(v.geral||0),m=k=>g*(1+.042*(v[k]||0));
+const P0=[[0,1],[150,1],[192,g],[228,m("busto")],[266,m("cintura")],[322,m("quadril")],[420,m("pernas")],[560,m("pernas")],[642,g]];
+const o=document.createElement("canvas");o.width=c.width;o.height=c.height;const x=o.getContext("2d");x.imageSmoothingEnabled=false;
+for(let y=0;y<c.height;y++){const Y=y*642/c.height;let i=1;while(i<P0.length-1&&P0[i][0]<Y)i++;const[a,fa]=P0[i-1],[b,fb]=P0[i],f=(fa+(fb-fa)*Math.min(1,Math.max(0,(Y-a)/(b-a))))*(vista=="lado"?(Y<150?.86:.68):1),l=c.width*f;x.drawImage(c,0,y,c.width,1,(c.width-l)/2,y,l,1)}
+o.style.transformOrigin="bottom";o.style.transform=`scaleY(${.97+.022*(v.altura||0)})`;return o}
+function pix(el,svg,w,h){
+svg=svg.replace(/<svg /,`<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" `).replace(/(<svg[^>]*>)/,"$1"+DEFS).replaceAll("var(--pele)",PELE[s.pele]);
+const img=new Image();el.k=svg+(el.id=="boneca"?JSON.stringify(s.corpo)+vista:"");const chave=el.k;
+img.onload=()=>{if(el.k!=chave)return;const c=document.createElement("canvas");c.width=w;c.height=h;const x=c.getContext("2d");x.drawImage(img,0,0,w,h);
+const d=x.getImageData(0,0,w,h),p=d.data;for(let i=0;i<p.length;i+=4){p[i+3]=p[i+3]>100?255:p[i+3]>30&&p[i]>240?90:0;for(let j=0;j<3;j++)p[i+j]=Math.round(p[i+j]/15)*15}
+x.putImageData(d,0,0);el.replaceChildren(el.id=="boneca"?molda(c):c)};
+img.src="data:image/svg+xml;charset=utf-8,"+encodeURIComponent(svg)}
+const perfil=()=>P("M111 80Q111 38 150 38Q190 38 189 82L199 106L188 111Q186 126 171 134Q150 146 129 127Q111 112 111 80Z","var(--pele)")+olho(172,1)+P("M170 120Q180 116 189 121Q180 132 170 120Z",BOCA[s.boca]);
+const olheiras=()=>s.energia<30?`<g fill="#5b2a6e" opacity=".5"><ellipse cx="132" cy="108" rx="12" ry="4"/><ellipse cx="169" cy="108" rx="12" ry="4"/></g>`:"";
+const copo=(f,t)=>P("M-12 -16H12L9 18H-9Z",f)+P("M-12 -16Q0 -28 12 -16Z",t)+L("M2 -20L6 -42","#e0526e",4);
+const caneca=(f,t)=>P("M-13 -12H13V16H-13Z",f)+L("M13 -6q12 6 0 14",f,5)+P("M-13 -12Q0 -24 13 -12Z",t);
+const COMES=[["Café",caneca("#fbf7f2","#6b3a1e"),10,10],["Chocolate quente",caneca("#c8324f","#fff4e6"),15,8],["Matcha",copo("#a9cf7c","#eef6dc"),15,8],["Café gelado",copo("#a8693c","#f3e3cc"),12,12],["Refri diet",P("M-11 -18H11V18H-11Z","#f6b8cc")+L("M-5 12Q8 0 -2 -12","#e2668f",5),8,3],["Cookie",C(0,0,14,"#d99a55")+L("M-5 -4h1M6 2h1M-2 7h1","#4a2410",5),20,0],["Morango",P("M-12 -8Q0 -16 12 -8Q10 12 0 18Q-10 12 -12 -8Z","#e0224f")+L("M-7 -11L0 -6L7 -11","#3f8a4a",4),18,3],["Sanduíche",P("M-18 10L0 -16L18 10Z","#f0cf8e")+L("M-14 6H14","#5f9a4a",5),35,0]];
+let vista="frente",gole=null;
+function boneca(u=s.usa,ac=s.ac){const antes=BR[1];if(gole)BR[1]="M181 188L212 258L"+(gole.alto?"168 160":"192 232");
+const fim=gole?braco("M212 258L"+(gole.alto?"168 160":"192 232"))+`<g transform="translate(${gole.alto?"158 150":"192 226"}) rotate(${gole.alto?-18:0})">${COMES[gole.i][1]}</g>`:"";
+const g=k=>desenho(u[k]),a=k=>desenho(ac[k])[0],[hb,hf]=g("cab"),[t,tm]=g("top"),[v,vm]=g("vest"),bolsa=u.bolsa!=null&&I[u.bolsa].nome=="Mochila";
+const svg=`<svg viewBox="40 0 220 642" style="--pele:${PELE[s.pele]}" role="img" aria-label="Sua personagem"><ellipse cx="150" cy="634" rx="68" ry="7" fill="#000" opacity=".15"/>${bolsa?g("bolsa")[0]:""}${hb}
+${P(LEG1,"var(--pele)")+P(LEG2,"var(--pele)")+P("M137 596Q132 622 120 629Q142 636 148 598ZM163 596Q168 622 180 629Q158 636 152 598Z","var(--pele)")}
+${pele()}
+${L("M150 266v9",K,1.4)}
+${L("M127 230Q137 240 147 231M173 230Q163 240 153 231",K,1.8)}${u.baixo==null&&u.vest==null?g("calc")[0]:""}${g("meia")[0]}${u.top==null&&u.vest==null?larga(g("sutia")[0]):""}
+${larga(g("baixo")[0])}${g("sap")[0]}${a("pe")}${t}${v}${a("cinto")}
+<clipPath id="ant"><rect x="0" y="220" width="300" height="420"/></clipPath><g clip-path="url(#ant)">${BR.map(braco).join("")}</g>
+<g transform="translate(-5 0)">${P("M91 320Q86 340 90 354L96 344L100 352Q106 338 103 322Z","var(--pele)")}</g><g transform="translate(3 0)">${P("M211 316Q218 336 214 350L208 340L204 348Q197 334 199 318Z","var(--pele)")}</g>
+${tm}${vm}${a("maos")}${a("pescoco")}${vista=="costas"?"":vista=="lado"?perfil():rosto()+olheiras()}${hf}${a("orelha")}${a("fone")}${a("rosto")}${a("cabeca")}${bolsa?"":g("bolsa")[0]}<g transform="translate(-5 0)">${gole?"":a("objeto")}</g>${vista=="costas"&&u.cab!=null?`<ellipse cx="150" cy="86" rx="40" ry="49" fill="${cor(u.cab)}" stroke="${K}" stroke-width="2"/>${hb}`:""}${fim}</svg>`;BR[1]=antes;return svg}
+const estilo=()=>Object.values(s.usa).concat(Object.values(s.ac)).filter(i=>i!=null);
+const bolas=(arr,k,sel)=>arr.map((c,i)=>`<button class="${i==sel?"on":""}" data-c="${k}:${i}" style="background:${CSS[c]||c};${i==sel?"border-color:#ffe14d;border-width:4px":""}" aria-label="Cor ${i+1}"></button>`).join("");
+const vestido=i=>I[i].cat==8?s.ac[I[i].lugar]==i:s.usa[SLOT[I[i].cat]]==i;
+function tela(){estacao();if(!pendentes().length)s.base=copia();
+$("hud").textContent=`Nível ${1+(s.xp/200|0)}   Energia ${Math.round(s.energia)}%   Alimentação ${Math.round(s.fome)}%   Moedas ${s.m}   Estilo ${estilo().reduce((n,i)=>n+I[i].est,0)}`;
+pix($("boneca"),boneca(),150,438);
+$("painel").hidden=!modo;$("jogo").classList.toggle("aberto",!!modo);
+const bel=modo=="beleza",cen=modo=="cenarios",crp=modo=="corpo";$("painel").classList.toggle("cen",cen||crp);setTimeout(()=>$("painel").classList.toggle("so",crp||bel));
+$("abas").innerHTML=cats.map((c,i)=>`<button data-a="${i}" class="${i==aba&&!bel?"on":""}">${c}</button>`).join("");
+$("loja").className=bel?"beleza":"";if(s.idade&&s.idade<18)$("abas").querySelectorAll('[data-a="9"],[data-a="10"]').forEach(e=>e.remove());
+if(cen){$("loja").className="cen";$("loja").innerHTML=CENAS.map((c,i)=>`<button data-s="${i}" class="${i==s.cena?"on":""}">${svgCena(i)}<span>${c[0]}</span></button>`).join("");$("cores").innerHTML="Escolha o cenário"}
+else if(crp){$("loja").className="beleza corpo";$("loja").innerHTML=[["geral","Peso"],["busto","Busto"],["cintura","Cintura"],["quadril","Quadril"],["pernas","Pernas"],["altura","Altura"]].map(([k,nome])=>{const v=s.corpo[k]||0;return `<div class="cores"><b>${nome}</b><button data-b="${k}:-1" aria-label="Diminuir ${nome}">−</button>${[-3,-2,-1,0,1,2,3].map(q=>`<u class="${q<=v?"c":""}"></u>`).join("")}<button data-b="${k}:1" aria-label="Aumentar ${nome}">+</button></div>`}).join("")+'<div class="cores"><button data-b="reset" class="largo">Voltar ao padrão</button></div>';$("cores").innerHTML="";$("pag").textContent="1/1"}
+else if(bel){$("loja").innerHTML=[["Pele",PELE,"pele"],["Olhos",OLHO,"olho"],["Batom",BOCA,"boca"],["Sombra",SOMBRA.map((c,i)=>i?c:"linear-gradient(45deg,#fff 45%,#d33 45% 55%,#fff 55%)"),"sombra"]].map(([n,a,k])=>`<div class="cores"><b style="width:50px">${n}</b>${bolas(a,k,s[k]||0)}</div>`).join("");$("cores").innerHTML="";$("pag").textContent="1/1"}
+else{
+if(aba==11&&!FESTA[MES])aba=1;const naAba=i=>aba==11?I[i].mes==MES:I[i].cat==aba&&I[i].mes==null,l=I.map((x,i)=>i).filter(i=>naAba(i)&&(modo!="closet"||meu(i))),n=Math.max(1,Math.ceil(l.length/6));pag=(pag+n)%n;$("pag").textContent=`${pag+1}/${n}`;
+$("loja").innerHTML=l.slice(pag*6,pag*6+6).map(i=>{const x=I[i],tem=meu(i),[p,q]=desenho(i);return `<button data-i="${i}" class="${vestido(i)?"on":""}"><i><svg class="mini" viewBox="${x.lugar?ACBOX[x.lugar]:BOX[x.cat]}">${x.cat==0?p+rosto()+q:p+q}</svg></i><span>${x.nome} <b>${tem?"":"$"+x.preco}</b></span></button>`}).join("")||"<span>Nada seu aqui ainda. Visite o Shopping!</span>";
+$("loja").querySelectorAll("svg.mini").forEach(v=>{const el=v.parentNode,vb=v.viewBox.baseVal,k=76/Math.max(vb.width,vb.height);pix(el,v.outerHTML,Math.round(vb.width*k),Math.round(vb.height*k))});
+$("cores").innerHTML=foco!=null&&naAba(foco)&&vestido(foco)?bolas(I[foco].cat==0?TINTA:CORES,"peca",s.cor[foco]??I[foco].cor):"Toque na peça para escolher a cor. Toque de novo para tirar."}
+try{localStorage.setItem("busy4",JSON.stringify(s))}catch(e){}depois()}
+const fala=t=>$("msg").textContent=t;
+document.addEventListener("click",ev=>{
+const b=ev.target.closest("button");if(!b)return;const d=b.dataset;if(extra(d))return;
+if(d.m=="jogar")$("inicio").hidden=true;
+else if(d.m=="armario"){modo="armario";foco=null}
+else if(d.m=="beleza")modo="beleza";
+else if(d.m=="cenarios")modo="cenarios";
+else if(d.m=="corpo")modo="corpo";
+else if(d.b){if(d.b=="reset")s.corpo={};else{const[k,q]=d.b.split(":");s.corpo[k]=Math.max(-3,Math.min(3,(s.corpo[k]||0)+ +q))}}
+else if(d.s){s.cena=+d.s;poeCena()}
+else if(d.m=="fechar")modo="";
+else if(d.m=="cheia"){(document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()).catch(()=>fala("Este navegador não liberou a tela cheia."))}
+else if(d.m=="desfile"){modo="";
+if(s.energia<15)aviso("Muito cansada. Durma no quarto antes.");else{s.energia-=15;const u=estilo(),c=u.filter(i=>I[i].tema==s.t).length,nota=u.reduce((n,i)=>n+I[i].est,0)+c*10;s.m+=nota*10;s.xp+=nota;fala(`${temas[s.t]}: nota ${nota}, +${nota*10} moedas!`);s.t=TK[(TK.indexOf(s.t)+1)%5];$("msg").textContent+=` Próximo: ${temas[s.t]}.`}}
+else if(d.a){aba=+d.a;pag=0;modo=modo=="closet"?"closet":"armario"}
+else if(d.p)pag+=+d.p;
+else if(d.c){const[k,n]=d.c.split(":");if(k=="peca")s.cor[foco]=+n;else s[k]=+n}
+else if(d.i){const i=+d.i,x=I[i],k=SLOT[x.cat];
+const ja=vestido(i),era=ja&&foco==i,fixo=k=="cab"||k=="sutia"||k=="calc";foco=i;if(ja&&!era){tela();return}
+// 1º toque veste, 2º toque tira
+if(x.cat==8)s.ac[x.lugar]=era?null:i;else{s.usa[k]=era&&!fixo?null:i;
+if(k=="sutia")s.usa.top=s.usa.vest=null;if(k=="calc")s.usa.baixo=s.usa.vest=null;
+if(!era&&k=="top"&&s.usa.vest!=null)s.usa.baixo??=id(2,6);
+if(!era){if(k=="vest")s.usa.top=s.usa.baixo=null;if(k=="top"||k=="baixo")s.usa.vest=null}}}
+tela()});
+function ajusta(){const t=$("tela"),w=t.clientWidth,h=t.clientHeight,em=h>w,L2=em?h:w,A=em?w:h,k=Math.min(L2/844,A/390),j=$("jogo");j.style.transform=`translate(-50%,-50%) rotate(${em?90:0}deg) scale(${k})`;j.style.width=L2/k+"px";j.style.height=A/k+"px"}
+const ico=(m,c)=>`<svg viewBox="0 0 ${m[0].length} ${m.length}" shape-rendering="crispEdges">${m.map((l,y)=>[...l].map((v,x)=>v=="."?"":`<rect x="${x}" y="${y}" width="1" height="1" fill="${c[v]}"/>`).join("")).join("")}</svg>`;
+const pal={a:"#6b1648",b:"#ff6fae",c:"#fff",d:"#ffd34d"};
+const IC={closet:["aaaaaaaaaaa","a....a....a","a.bb.a.bb.a","abbbbabbbba","a....a....a","a...aaa...a","a....a....a","aaaaaaaaaaa"],corpo:[".....a.....","....aaa....",".....a.....","..aabbbaa..",".a..bbb..a.","....abb....","...abbba...","...a...a...","..aa...aa.."],cenarios:["aaaaaaaaaaa","acccccccdca","acccccccccaa".slice(0,11),"acccbcccccaa".slice(0,11),"accbbbcccca","acbbbbbcbca","abbbbbbbbba","aaaaaaaaaaa"],armario:["....aa.....",".....a.....","....aa.....","....a......","...aaa.....","..ab.ba....",".ab...ba...","ab.....ba..","aaaaaaaaaa."],
+beleza:["....aa.....","...abba....","..abcba....","..abbba....","..aaaaa....","..adcda....",".aaaaaaa...",".aacaaaa...",".aaaaaaa..."],
+desfile:["...........","a....a....a","aa..ada..aa","ada.ada.ada","addaddaddda","adddbdbddda","adddddddddа","aaaaaaaaaaa"],
+cheia:["aaaa...aaaa","a.........a","a.........a","...........","...........","a.........a","a.........a","aaaa...aaaa"]};
+document.querySelectorAll("#menu button").forEach(b=>{const m=b.dataset.m,n=b.lastChild.textContent;b.innerHTML=ico(IC[m].map(l=>l.replace("а","a")),pal)+`<span>${m=="cheia"?"Tela":n}</span>`});
+addEventListener("resize",ajusta);ajusta();
+$("cheia").hidden=!document.documentElement.requestFullscreen;
+
+// cenários
+const o='stroke="#8a4a63" stroke-width="2"';
+const R=(x,y,w,h,f,r=3)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="${f}" ${o}/>`;
+const E=(x,y,a,b,f)=>`<ellipse cx="${x}" cy="${y}" rx="${a}" ry="${b}" fill="${f}" ${o}/>`;
+const S=(d,f)=>`<path d="${d}" fill="${f}" ${o}/>`;
+const T=(d,c,w,x="")=>`<path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" ${x}/>`;
+const rep=(q,fn)=>Array.from({length:q},(_,i)=>fn(i)).join("");
+const piso=(a,b)=>`<rect y="290" width="844" height="100" fill="${a}"/>`+T("M0 290H844","#fff6f2",7)+rep(23,i=>T(`M${i*40-18} 294L${(i*40-440)*1.35+422} 390`,b,2));
+const parede=(a,b)=>`<rect width="844" height="290" fill="${a}"/>`+rep(29,i=>T(`M${i*30+8} 0V290`,b,10));
+const flor=(x,y,c,r=6)=>rep(5,i=>`<circle cx="${x+Math.cos(i*1.26)*r}" cy="${y+Math.sin(i*1.26)*r}" r="${r*.7}" fill="${c}"/>`)+`<circle cx="${x}" cy="${y}" r="${r*.5}" fill="#ffe08a"/>`;
+const planta=(x,y)=>rep(7,i=>T(`M${x} ${y}Q${x+(i-3)*10} ${y-35} ${x+(i-3)*17} ${y-62+Math.abs(i-3)*9}`,"#5f8f6a",7))+S(`M${x-18} ${y-4}h36l-6 34h-24Z`,"#e59aa8");
+const janela=(x,y,w,h,ceu)=>S(`M${x} ${y+h}V${y+w/2}a${w/2} ${w/2} 0 0 1 ${w} 0V${y+h}Z`,ceu)+T(`M${x+w/2} ${y}V${y+h}M${x} ${y+h*.55}H${x+w}`,"#fff",5)+T(`M${x-4} ${y+h}V${y+w/2}a${w/2+4} ${w/2+4} 0 0 1 ${w+8} 0V${y+h}`,"#fff6f2",8);
+const moldura=(x,y,w,h)=>R(x,y,w,h,"none",8)+R(x+7,y+7,w-14,h-14,"none",5);
+const cabides=(x,y,cs)=>T(`M${x} ${y}h${cs.length*22+14}`,"#d9ad5c",5)+cs.map((c,i)=>{const a=x+16+i*22;return T(`M${a} ${y}v10`,"#d9ad5c",2)+S(`M${a-9} ${y+12}h18l-3 22l${10+i%3*3} ${44+i%2*22}q-${16+i%3*3} 9-${32+i%3*6} 0l${10+i%3*3}-${44+i%2*22}Z`,c)}).join("");
+const nuvem=(x,y)=>`<g fill="#fff"><ellipse cx="${x}" cy="${y}" rx="34" ry="12"/><ellipse cx="${x-8}" cy="${y-8}" rx="17" ry="13"/><ellipse cx="${x+14}" cy="${y-5}" rx="13" ry="10"/></g>`;
+const grade=y=>T(`M0 ${y}H844`,"#fff6f2",9)+rep(36,i=>T(`M${i*24+6} ${y}V290`,"#fff6f2",5));
+const CENAS=[
+["Closet",()=>parede("#d9b3bc","#e0bec6")+rep(4,i=>moldura(12+i*214,8,196,268))
++R(30,40,150,236,"#f4e3e4",10)+R(40,52,130,150,"#b98795")+cabides(46,66,["#2b2030","#e0526e","#fbf7f2","#8b5ccf"])+rep(3,i=>R(42+i*43,212,40,56,"#fbeeee")+`<circle cx="${62+i*43}" cy="240" r="3" fill="#d9ad5c"/>`)
++S("M222 282V120q50-110 100 0V282Z","#d9ad5c")+S("M232 276V124q40-90 80 0V276Z","#dcecf4")+T("M245 200L285 110M258 232L300 140","#fff",7)
++R(352,214,132,52,"#f4e3e4",8)+T("M360 266q-6 18-14 24M476 266q6 18 14 24","#d9ad5c",6)+E(418,150,46,56,"#d9ad5c")+E(418,150,38,48,"#e8f2f8")+rep(8,i=>R(360+i*15,198-(i%3)*8,10,16+(i%3)*8,["#e0526e","#7fc9b0","#f2c14e","#c8a2ea"][i%4]))
++R(512,34,200,248,"#f4e3e4",10)+R(522,46,180,170,"#b98795")+cabides(530,62,["#f58fb5","#7a1030","#f2c14e","#2b2030","#7fc9b0","#fbf7f2","#e0224f"])+rep(4,i=>R(524+i*45,228,40,46,"#fbeeee"))
++R(730,70,100,212,"#f4e3e4",8)+rep(3,i=>T(`M736 ${130+i*60}h88`,"#d9ad5c",5)+rep(2,k=>S(`M${744+k*44} ${104+i*60}h30l6 24h-42Z`,["#e0526e","#2b2030","#c8a2ea","#fbf7f2","#7a1030","#f58fb5"][i*2+k])+T(`M${750+k*44} ${104+i*60}q9-20 18 0`,"#d9ad5c",3)))
++T("M422 0V22","#d9ad5c",3)+T("M386 22q36 34 72 0","#d9ad5c",5)+rep(5,i=>`<path d="M${386+i*18} ${26+(i%4?12:0)}l5 11l-5 9l-5-9Z" fill="#fff"/>`)
++piso("#a9667c","#955469")+E(422,356,270,30,"#e8c3ca")+E(422,356,240,22,"#c98d9e")
++E(760,300,62,12,"#fbeeee")+T("M730 306l-8 44M790 306l8 44","#d9ad5c",6)+[742,778].map(x=>S(`M${x-6} 298l3-30q-12-3-10-11h26q2 8-10 11l3 30Z`,"#3b2433")+T(`M${x-8} 262q8 20 16 0`,"#fff",3,'stroke-dasharray="0 5"')).join("")],
+["Quarto dos sonhos",()=>parede("#e8d3e4","#efdfeb")+janela(250,50,100,170,"#cfe6f2")+E(120,120,42,54,"#d9ad5c")+E(120,120,34,46,"#e8f2f8")+R(60,214,130,16,"#fbf3f3")+T("M70 230V290M180 230V290","#fbf3f3",8)
++S("M520 215Q505 120 560 140Q570 85 635 110Q700 85 710 140Q765 120 750 215Z","#d6a9c4")+R(505,215,260,40,"#fbf6fa",12)+R(505,245,260,50,"#c3a5dc",10)+E(580,212,40,17,"#fff")+E(690,212,40,17,"#fff")+R(785,235,48,60,"#fbf3f3")+S("M794 205h30l-6-28h-18Z","#ffe3a8")+T("M809 205v28","#8a4a63",3)
++piso("#caa0ad","#b98b9a")+E(400,345,180,28,"#f4e3ee")+planta(40,300)],
+["Sala aconchegante",()=>parede("#cfe0da","#d7e6e1")+janela(390,50,110,170,"#cfe6f2")+R(70,150,210,140,"#f6ece6")+R(58,138,234,18,"#fff")+S("M115 290V215q60-55 120 0V290Z","#5a3040")+S("M150 288q-6-40 22-62q0 22 18 30q14 14 4 32Z","#ff9a4a")+E(130,115,18,22,"#e59aa8")+R(200,92,40,46,"#d9ad5c")
++R(540,175,240,80,"#e5a3b5",30)+R(525,230,270,48,"#d98ba0",18)+R(560,205,55,45,"#fbeeee",12)+R(700,205,55,45,"#c8a2ea",12)+T("M545 278v18M775 278v18","#8a4a63",7)
++piso("#d9bfa8","#c7a88e")+E(610,340,150,30,"#f6e3df")+E(480,308,52,11,"#d9ad5c")+T("M480 315v28","#d9ad5c",6)+planta(40,300)+planta(815,300)],
+["Varanda romântica",()=>`<rect width="844" height="290" fill="#f2cfe0"/><circle cx="640" cy="90" r="38" fill="#fff1c4"/>`+nuvem(150,80)+nuvem(500,55)+S("M0 230Q180 140 340 215T660 200T844 190V290H0Z","#a9c4a4")+grade(210)+rep(14,i=>flor(i*18+12,18+(i%3)*14,i%2?"#f58fb5":"#fff",10)+flor(832-i*18,18+(i%3)*14,i%2?"#c8a2ea":"#f58fb5",10))
++piso("#e3c4b8","#cfa99d")+E(680,262,60,11,"#fff")+T("M680 270V325M655 330h50","#d9ad5c",6)+R(660,238,16,20,"#f58fb5")+S("M692 240h22l-4 20h-14Z","#fbeeee")+planta(60,300)+planta(785,300)],
+["Dia de piscina",()=>`<rect width="844" height="290" fill="#bfe4f0"/><circle cx="700" cy="70" r="32" fill="#fff1b8"/>`+nuvem(180,70)+nuvem(470,100)+S("M0 220Q200 170 420 222T844 205V290H0Z","#a9cdb4")
++piso("#ecd5bd","#dbbd9f")+R(410,298,420,82,"#fff",18)+R(420,306,400,66,"#6fc7d8",12)+rep(15,i=>T(`M${440+(i%5)*76+(i/5|0)*14} ${322+(i/5|0)*18}q10-8 20 0t20 0`,"#d9f6fa",3))
++T("M140 120V330","#d9ad5c",6)+S("M50 160Q140 60 230 160Q185 140 140 160Q95 140 50 160Z","#f58fb5")+R(60,300,140,26,"#fff",10)+S("M60 300l-20-45l24-6l24 51Z","#f58fb5")+E(705,326,34,14,"#f58fb5")+T("M726 322q16-8 8-32q10-10 18 0","#f58fb5",10)+planta(350,290)],
+["Noite na cidade",()=>`<rect width="844" height="290" fill="#2f2a50"/><circle cx="650" cy="70" r="30" fill="#fff1c4"/><circle cx="664" cy="62" r="27" fill="#2f2a50"/>`+rep(50,i=>`<circle cx="${i*97%844}" cy="${i*53%140}" r="1.6" fill="#fff"/>`)
++rep(15,i=>{const x=i*58,y=105+i*67%100;return R(x,y,50,290-y,i%2?"#4a3f6b":"#5a4a78")+rep(12,k=>(i+k)%4?`<rect x="${x+9+k%3*13}" y="${y+12+(k/3|0)*22}" width="7" height="10" fill="#ffd98a"/>`:"")})+grade(235)+T("M0 20Q210 70 422 20T844 20","#fff6f2",2)+rep(24,i=>`<circle cx="${i*36+12}" cy="${24+Math.abs(Math.sin(i*.45))*26}" r="5" fill="#ffe08a"/>`)
++piso("#6b5570","#57445e")+R(630,245,150,42,"#d98ba0",20)+R(618,278,175,34,"#c47690",12)+E(540,320,40,9,"#fbeeee")+R(530,292,10,24,"#9fe0c8")+planta(60,300)+planta(815,305)],
+["Jardim florido",()=>`<rect width="844" height="290" fill="#cfeae4"/>`+nuvem(120,70)+nuvem(430,55)+S("M0 190Q160 120 330 185T650 170T844 160V290H0Z","#9dbf93")+piso("#a9c795","#a9c795")+S("M390 290h64l70 100H320Z","#ecd9bd")
++T("M570 300V150a70 70 0 0 1 140 0V300","#fff",12)+rep(17,i=>{const a=Math.PI*(1+i/16);return flor(640+70*Math.cos(a),150+70*Math.sin(a),i%2?"#f58fb5":"#fff",8)})+R(595,248,90,16,"#fff")+T("M605 264v34M675 264v34","#fff",7)
++E(160,318,80,18,"#e8eef2")+E(160,313,68,11,"#8fd0dc")+T("M160 312V245","#e8eef2",10)+E(160,245,30,8,"#e8eef2")+T("M160 238q-28-30-42 20M160 238q28-30 42 20","#d9f6fa",3)+rep(46,i=>flor(i*131%844,306+i*37%76,["#f58fb5","#c8a2ea","#fff","#e0526e"][i%4],4))]];
+CENAS.push(["Cozinha",()=>parede("#f3dccd","#f7e6da")+janela(260,60,120,130,"#cfe6f2")+R(20,40,200,80,"#f7b6c8")+T("M120 50v60",'#8a4a63',3)+R(20,200,400,90,"#f7b6c8")+R(12,188,416,16,"#fff")+[0,1,2,3].map(i=>R(32+i*98,214,80,64,"#fbd0dc")+`<circle cx="${72+i*98}" cy="226" r="4" fill="#d9ad5c"/>`).join("")+R(300,176,60,12,"#5a4a55")+E(70,172,22,16,"#9fe0c8")+R(660,60,130,235,"#bfe6dc",26)+T("M660 140H790M676 100v26M676 160v50",'#8a4a63',6)+E(725,95,12,12,"#f58fb5")+piso("#e8c3ca","#d7aab4")+E(540,300,70,14,"#fff")+T("M540 312v40","#d9ad5c",8)]);
+const svgCena=i=>`<svg viewBox="0 0 844 390" preserveAspectRatio="xMidYMid slice">${CENAS[i][1]()}</svg>`;
+const poeCena=()=>$("cena").innerHTML=svgCena(s.cena);
+poeCena();
+fala("Abra o armário para montar seu look. Próximo desfile: "+temas[s.t]+".");
+// capa rendada
+let n='<svg viewBox="0 0 844 390" preserveAspectRatio="none" fill="#fff">';
+const furo=(x,y,r)=>`<circle cx="${x}" cy="${y}" r="${r}"/><circle cx="${x}" cy="${y}" r="${r*.6}" fill="none" stroke="#e8a5b1" stroke-width="2" stroke-dasharray="2 4"/><circle cx="${x}" cy="${y}" r="3" fill="#e8a5b1"/>`;
+for(let x=0;x<=844;x+=36)n+=furo(x,4,23)+furo(x,386,23);
+for(let y=40;y<360;y+=36)n+=furo(4,y,23)+furo(840,y,23);
+for(let a=0;a<44;a++){const t=a/44*6.283;n+=furo(422+205*Math.cos(t),195+150*Math.sin(t),15)}
+$("inicio").insertAdjacentHTML("afterbegin",n+'<ellipse cx="422" cy="195" rx="200" ry="145" fill="#fff5f7"/></svg>');
+tela();
+})();</script></body></html>
